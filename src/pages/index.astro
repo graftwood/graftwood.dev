@@ -1,0 +1,134 @@
+---
+import Base from "../layouts/Base.astro";
+
+const repo = "https://github.com/graftwood/graftwood";
+
+const principles = [
+  {
+    title: "The server does the work",
+    body: "History, blame, commits, rebases, and merges run server-side. A client keeps a bounded cache and lays out files.",
+  },
+  {
+    title: "Changesets, not snapshots",
+    body: "A changeset lists only the files that changed from its first parent. Creating one costs the size of the change, not the size of the repository.",
+  },
+  {
+    title: "Content addressing everywhere",
+    body: "Blobs, trees, and changesets are named by their BLAKE3 hash. Any cache at any tier can serve them, and any client can verify them.",
+  },
+  {
+    title: "Few refs, moved by compare-and-swap",
+    body: "Creating a changeset never touches a ref. Landing is a server-side rebase plus a single-record swap, with no global merge lock.",
+  },
+  {
+    title: "Source control as an API",
+    body: "Log, diff, blame, ancestry, rebase, revert, and land are RPCs, so CI and bisect pipelines need no checkout.",
+  },
+  {
+    title: "Fetch only what you name",
+    body: "Clients request specific trees and blobs instead of negotiating packfiles, so sparse checkouts need no special support.",
+  },
+];
+
+const quickstart = `cargo run -p graftwood-server                 # serves http://127.0.0.1:7878
+cargo run -p graftwood -- import ./tree       # gw: record a tree as \`main\`
+cargo run -p graftwood -- commit -m "edit" --dir ./tree
+cargo run -p graftwood -- clone ./copy        # or \`--path dir\` for one directory`;
+
+const nav = [
+  { href: "#why", label: "Why" },
+  { href: "#benchmarks", label: "Benchmarks" },
+  { href: "#start", label: "Start" },
+  { href: repo, label: "GitHub" },
+];
+---
+
+<Base>
+  <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
+    <a href="/" class="flex items-center gap-2.5">
+      <img src="/brand/graftwood-icon.png" alt="" width="32" height="32" />
+      <span class="text-lg font-semibold tracking-tight">graftwood</span>
+    </a>
+    <nav class="flex items-center gap-6 text-sm text-muted">
+      {nav.map((item) => <a class="hover:text-foreground" href={item.href}>{item.label}</a>)}
+    </nav>
+  </header>
+
+  <main class="mx-auto w-full max-w-5xl px-6">
+    <section class="py-20 sm:py-28">
+      <p class="mb-4 font-mono text-sm text-primary">Pre-release</p>
+      <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
+        Revision control for AI workflows.
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+        Graftwood is an open-source, server-centric source control system for very large
+        monorepos where most clients are AI agents and CI jobs rather than people on laptops.
+        It follows the design Anthropic described in{" "}
+        <a
+          class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary"
+          href="https://www.anthropic.com/engineering/redesigning-source-control"
+        >Redesigning source control</a>.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href={repo}
+          class="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+        >View on GitHub</a>
+        <a
+          href="#start"
+          class="inline-flex h-11 items-center rounded-lg border border-border px-5 text-sm font-medium transition hover:bg-card"
+        >Quick start</a>
+      </div>
+    </section>
+
+    <section id="why" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Built for agent-scale traffic</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Git assumes every client is offline and keeps a full copy of history. Thousands of
+        short-lived, always-online jobs each want a small slice of a huge tree, and each one
+        pays for the whole repository anyway. Graftwood takes the opposite approach.
+      </p>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {principles.map((item) => (
+          <div class="rounded-xl border border-border bg-card p-5">
+            <h3 class="font-medium">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="benchmarks" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Measured against git</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Median times on synthetic repositories of 4 KiB files. A one-directory clone fetches
+        only the trees on the path and the files beneath it, so its cost tracks the slice you
+        ask for, not the size of the repository.
+      </p>
+      <div class="mt-8 overflow-hidden rounded-xl border border-border">
+        <img
+          src="/brand/benchmarks.svg"
+          alt="Graftwood versus git on synthetic repositories: median times to import, clone everything, commit one changed file, and clone one directory, on 1,000 and 10,000 files"
+          class="mx-auto h-auto w-full"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <section id="start" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Quick start</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Run a server, then drive it with <code class="font-mono text-foreground">gw</code>, the
+        command-line client.
+      </p>
+      <pre class="mt-6 overflow-x-auto rounded-xl border border-border bg-black/30 p-4 font-mono text-sm leading-relaxed"><code>{quickstart}</code></pre>
+    </section>
+  </main>
+
+  <footer class="mx-auto mt-16 w-full max-w-5xl border-t border-border px-6 py-8 text-sm text-muted">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span>Graftwood is licensed GPL-3.0.</span>
+      <a class="hover:text-foreground" href={repo}>github.com/graftwood/graftwood</a>
+    </div>
+  </footer>
+</Base>

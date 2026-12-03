@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Brand colors from the Graftwood logo. Keep in sync with the web UI theme in
+   the main repository (apps/web/src/app/globals.css). */
+@theme {
+  --color-background: oklch(0.28 0.008 235);
+  --color-foreground: oklch(0.97 0.005 235);
+  --color-card: oklch(0.32 0.009 235);
+  --color-muted: oklch(0.74 0.015 220);
+  --color-border: oklch(1 0 0 / 10%);
+  --color-primary: oklch(0.8 0.17 135);
+  --color-primary-foreground: oklch(0.25 0.04 200);
+  --color-accent: oklch(0.65 0.1 185);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
