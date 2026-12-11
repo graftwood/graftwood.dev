@@ -30,15 +30,67 @@ const principles = [
   },
 ];
 
-const quickstart = `cargo run -p graftwood-server                 # serves http://127.0.0.1:7878
-cargo run -p graftwood -- import ./tree       # gw: record a tree as \`main\`
-cargo run -p graftwood -- commit -m "edit" --dir ./tree
-cargo run -p graftwood -- clone ./copy        # or \`--path dir\` for one directory`;
+const agentFeatures = [
+  {
+    title: "A skill your agent can install",
+    body: "A short, versioned skill teaches a coding agent the gw working loop and how to recover when a commit or update is refused. Tests parse every command it shows and perform every recovery it describes.",
+    code: "npx skills add graftwood/graftwood --skill graftwood",
+  },
+  {
+    title: "Output a program can read",
+    body: "gw --json prints one line of JSON, and a failure is one JSON object on standard error with a stable code such as UpdateConflict, so an agent need not parse prose.",
+    code: "gw --json status",
+  },
+  {
+    title: "Say which agent wrote it",
+    body: "A commit can carry its agent, model, session and task as short identifiers in its metadata, opt-in and never prompts. gw show reads it back, and gw --json blame shows it beside each run of lines.",
+    code: "gw commit -m \"Fix the retry loop\" --meta agent.model=claude-opus-5-5",
+  },
+  {
+    title: "Recover without a fresh clone",
+    body: "A path that changed on both sides blocks an update. gw restore drops your change to just that path, and nothing else in the working copy moves.",
+    code: "gw restore services/api/retry.rs",
+  },
+  {
+    title: "Blame on the server",
+    body: "For each line of a file, the changeset that last wrote it, answered from the first-parent history of that path, so a client needs none of the history.",
+    code: "gw blame src/lib.rs",
+  },
+];
+
+const tiers = [
+  {
+    name: "gw",
+    body: "The client. Keeps a working copy, verifies what it fetches, and with a daemon looks only at what changed.",
+  },
+  {
+    name: "graftwood-daemon",
+    body: "One per machine. A bounded local object store and a file watcher, so each object is fetched once however many working copies ask.",
+  },
+  {
+    name: "graftwood-cache",
+    body: "One per region. Serves immutable objects from memory, checks every one against its hash, and answers nothing else.",
+  },
+  {
+    name: "graftwood-server",
+    body: "The repository: the log, the refs, and the derived data, in memory or durable on disk, with load shedding.",
+  },
+];
+
+const quickstart = `graftwood-server --data-dir ./graftwood-data &   # http://127.0.0.1:7878
+gw import ./tree        # record a directory as \`main\`; it becomes a working copy
+gw clone ./copy         # or \`--path dir\` for one directory
+cd copy && echo hello > new.txt
+gw status               # A new.txt
+gw commit -m "add a file"
+gw blame new.txt        # which changeset wrote each line`;
 
 const nav = [
   { href: "#why", label: "Why" },
+  { href: "#agents", label: "For agents" },
+  { href: "#tiers", label: "Tiers" },
   { href: "#benchmarks", label: "Benchmarks" },
-  { href: "#start", label: "Start" },
+  { href: "#start", label: "Install" },
   { href: repo, label: "GitHub" },
 ];
 ---
@@ -56,7 +108,7 @@ const nav = [
 
   <main class="mx-auto w-full max-w-5xl px-6">
     <section class="py-20 sm:py-28">
-      <p class="mb-4 font-mono text-sm text-primary">Pre-release</p>
+      <p class="mb-4 font-mono text-sm text-primary">Pre-1.0 &middot; open source</p>
       <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
         Revision control for AI workflows.
       </h1>
@@ -77,7 +129,7 @@ const nav = [
         <a
           href="#start"
           class="inline-flex h-11 items-center rounded-lg border border-border px-5 text-sm font-medium transition hover:bg-card"
-        >Quick start</a>
+        >Install and quick start</a>
       </div>
     </section>
 
@@ -98,6 +150,48 @@ const nav = [
       </div>
     </section>
 
+    <section id="agents" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Made for the agents that use it</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Most writers to a Graftwood repository are agents, so the tool is built to be driven by
+        one: it says what happened in a form a program can read, and it records who did it.
+      </p>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {agentFeatures.map((item) => (
+          <div class="flex flex-col rounded-xl border border-border bg-card p-5">
+            <h3 class="font-medium">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+            <pre class="mt-4 overflow-x-auto rounded-lg border border-border bg-black/30 p-3 font-mono text-xs leading-relaxed"><code>{item.code}</code></pre>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="tiers" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Tiers that all speak the same calls</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Objects are named by their hash, so any tier can serve them without coordination and any
+        client can verify them. Refs, history, and derived data live only on the server, and no
+        cache ever holds them.
+      </p>
+      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {tiers.map((tier, index) => (
+          <li class="rounded-xl border border-border bg-card p-5">
+            <span class="font-mono text-xs text-primary">{index + 1}</span>
+            <h3 class="mt-1 font-mono text-sm font-medium">{tier.name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{tier.body}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6 max-w-2xl text-sm text-muted">
+        The clients verify an <code class="font-mono text-foreground">https://</code> server's
+        certificate and have no option to skip it. <strong class="font-medium text-foreground">Nothing
+        authenticates callers yet</strong>: the server listens on loopback and refuses other
+        addresses unless asked, and across a network it belongs behind a proxy that terminates
+        TLS.
+      </p>
+    </section>
+
     <section id="benchmarks" class="scroll-mt-8 py-12">
       <h2 class="text-2xl font-semibold tracking-tight">Measured against git</h2>
       <p class="mt-3 max-w-2xl text-muted">
@@ -116,12 +210,30 @@ const nav = [
     </section>
 
     <section id="start" class="scroll-mt-8 py-12">
-      <h2 class="text-2xl font-semibold tracking-tight">Quick start</h2>
+      <h2 class="text-2xl font-semibold tracking-tight">Install and quick start</h2>
       <p class="mt-3 max-w-2xl text-muted">
-        Run a server, then drive it with <code class="font-mono text-foreground">gw</code>, the
-        command-line client.
+        Each{" "}
+        <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/releases`}>release</a>{" "}
+        has <code class="font-mono text-foreground">.deb</code>, <code class="font-mono text-foreground">.rpm</code>,{" "}
+        <code class="font-mono text-foreground">.dmg</code>, and tarball packages for Linux (amd64 and arm64)
+        and macOS on Apple silicon, with a checksum file and a build attestation for every file. Windows runs
+        the Linux package under WSL. The programs are <code class="font-mono text-foreground">gw</code>, the
+        client; <code class="font-mono text-foreground">graftwood-server</code>;{" "}
+        <code class="font-mono text-foreground">graftwood-daemon</code>; and{" "}
+        <code class="font-mono text-foreground">graftwood-cache</code>. The{" "}
+        <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/blob/main/docs/install.md`}>install guide</a>{" "}
+        says which package holds which, and how to check what you downloaded.
       </p>
-      <pre class="mt-6 overflow-x-auto rounded-xl border border-border bg-black/30 p-4 font-mono text-sm leading-relaxed"><code>{quickstart}</code></pre>
+      <p class="mt-6 max-w-2xl text-muted">
+        Then run a server and drive it with <code class="font-mono text-foreground">gw</code>:
+      </p>
+      <pre class="mt-4 overflow-x-auto rounded-xl border border-border bg-black/30 p-4 font-mono text-sm leading-relaxed"><code>{quickstart}</code></pre>
+      <p class="mt-6 max-w-2xl text-sm text-muted">
+        Prefer to build it?{" "}
+        <code class="font-mono text-foreground">cargo install --git {repo} graftwood</code>{" "}
+        builds <code class="font-mono text-foreground">gw</code>. Nothing is published to crates.io,
+        Homebrew, or a Linux repository yet.
+      </p>
     </section>
   </main>
 
