@@ -2,6 +2,10 @@
 import Base from "../layouts/Base.astro";
 
 const repo = "https://github.com/graftwood/graftwood";
+const releaseKeyFingerprint = "5A5F644AF6B00A0BCEE51F76E0BEAF1584CA3A86";
+const verifyCommands = `gpg --import graftwood-release-key.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c SHA256SUMS`;
 
 const principles = [
   {
@@ -215,14 +219,15 @@ const nav = [
         Each{" "}
         <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/releases`}>release</a>{" "}
         has <code class="font-mono text-foreground">.deb</code>, <code class="font-mono text-foreground">.rpm</code>,{" "}
-        <code class="font-mono text-foreground">.dmg</code>, and tarball packages for Linux (amd64 and arm64)
-        and macOS on Apple silicon, with a checksum file and a build attestation for every file. Windows runs
-        the Linux package under WSL. The programs are <code class="font-mono text-foreground">gw</code>, the
-        client; <code class="font-mono text-foreground">graftwood-server</code>;{" "}
+        macOS <code class="font-mono text-foreground">.pkg</code>, and tarball packages for Linux (amd64 and arm64)
+        and macOS (universal, Apple silicon and Intel), with a checksum file and a build attestation for every
+        file. Linux packages are also served from signed apt and dnf repositories. Windows runs the Linux
+        package under WSL. The programs are <code class="font-mono text-foreground">gw</code>, the client;{" "}
+        <code class="font-mono text-foreground">graftwood-server</code>;{" "}
         <code class="font-mono text-foreground">graftwood-daemon</code>; and{" "}
         <code class="font-mono text-foreground">graftwood-cache</code>. The{" "}
         <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/blob/main/docs/install.md`}>install guide</a>{" "}
-        says which package holds which, and how to check what you downloaded.
+        says which package holds which, how to add the repositories, and how to check what you downloaded.
       </p>
       <p class="mt-6 max-w-2xl text-muted">
         Then run a server and drive it with <code class="font-mono text-foreground">gw</code>:
@@ -230,10 +235,26 @@ const nav = [
       <pre class="mt-4 overflow-x-auto rounded-xl border border-border bg-black/30 p-4 font-mono text-sm leading-relaxed"><code>{quickstart}</code></pre>
       <p class="mt-6 max-w-2xl text-sm text-muted">
         Prefer to build it?{" "}
-        <code class="font-mono text-foreground">cargo install --git {repo} graftwood</code>{" "}
-        builds <code class="font-mono text-foreground">gw</code>. Nothing is published to crates.io,
-        Homebrew, or a Linux repository yet.
+        <code class="font-mono text-foreground">cargo install --git {repo} graftwood-cli</code>{" "}
+        builds <code class="font-mono text-foreground">gw</code>. Nothing is published to crates.io
+        or Homebrew yet.
       </p>
+      <div class="mt-8 max-w-2xl rounded-xl border border-border bg-card p-5 text-sm">
+        <h3 class="font-medium">Verify a release or repository</h3>
+        <p class="mt-2 text-muted">
+          Every release artifact and both Linux repository metadata sets are signed with the Graftwood
+          release key:
+        </p>
+        <pre class="mt-3 overflow-x-auto rounded-lg border border-border bg-black/30 p-3 font-mono text-xs leading-relaxed"><code>{releaseKeyFingerprint}</code></pre>
+        <p class="mt-3 text-muted">
+          Compare the fingerprint with the one in{" "}
+          <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/blob/main/SECURITY.md`}>SECURITY.md</a>{" "}
+          before trusting the key. Download the{" "}
+          <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href="/graftwood-release-key.asc">public key</a>,
+          then verify the checksums:
+        </p>
+        <pre class="mt-3 overflow-x-auto rounded-lg border border-border bg-black/30 p-3 font-mono text-xs leading-relaxed"><code>{verifyCommands}</code></pre>
+      </div>
     </section>
   </main>
 
