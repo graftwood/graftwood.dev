@@ -81,6 +81,21 @@ const tiers = [
   },
 ];
 
+const setups = [
+  {
+    name: "Small team",
+    run: "graftwood-server",
+    body: "One server on a machine with its own disk, TLS or a private network, a token for each person and job, and an hourly backup copied off the machine. Clients read from the server directly. A daemon only accepts a cache as its upstream, so there is no daemon until there is a cache.",
+    grow: "Add a cache and daemons when many jobs fetch the same revisions at once and the server's load follows your CI schedule.",
+  },
+  {
+    name: "Enterprise fleet",
+    run: "graftwood-server, graftwood-cache, graftwood-daemon",
+    body: "One server on a persistent disk, two or more caches per region behind one address, and a daemon on every CI node. A token for each caller, a service token for each tier, the permission policy on every tier, network policy that enforces the tiering, and alerts on hit rate and backup age.",
+    grow: "A cache's hit rate rises with the number of nodes behind it. Add a cache tier in each region that has nodes.",
+  },
+];
+
 const quickstart = `graftwood-server --data-dir ./graftwood-data &   # http://127.0.0.1:7878
 gw import ./tree        # record a directory as \`main\`; it becomes a working copy
 gw clone ./copy         # or \`--path dir\` for one directory
@@ -93,6 +108,7 @@ const nav = [
   { href: "#why", label: "Why" },
   { href: "#agents", label: "For agents" },
   { href: "#tiers", label: "Tiers" },
+  { href: "#deploy", label: "Deploy" },
   { href: "#benchmarks", label: "Benchmarks" },
   { href: "#start", label: "Install" },
   { href: repo, label: "GitHub" },
@@ -193,6 +209,30 @@ const nav = [
         authenticates callers yet</strong>: the server listens on loopback and refuses other
         addresses unless asked, and across a network it belongs behind a proxy that terminates
         TLS.
+      </p>
+    </section>
+
+    <section id="deploy" class="scroll-mt-8 py-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Run only the tiers you need</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        A daemon asks a cache and a cache asks the server, and a client falls back outward when a
+        tier is down. You can start with the server alone and add tiers later without changing
+        repositories or clients.
+      </p>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        {setups.map((setup) => (
+          <div class="rounded-xl border border-border bg-card p-5">
+            <h3 class="text-sm font-medium">{setup.name}</h3>
+            <p class="mt-1 font-mono text-xs text-primary">{setup.run}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{setup.body}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{setup.grow}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 max-w-2xl text-sm text-muted">
+        There is one server, with one writer, and no failover: recovery is a restore from backup.
+        Reads scale out with caches and daemons; landing does not.
+        <a class="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary" href={`${repo}/blob/main/docs/deployment.md`}>Read the deployment guide</a>.
       </p>
     </section>
 
